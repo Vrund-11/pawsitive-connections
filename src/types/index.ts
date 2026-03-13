@@ -1,0 +1,94 @@
+export type PetType = 'dog' | 'cat';
+
+export interface Pet {
+  id: string;
+  name: string;
+  type: PetType;
+  breed: string;
+  age: number;
+  weight: number;
+}
+
+export interface ServiceCategory {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  route: string;
+  active: boolean;
+}
+
+export interface ServiceItem {
+  id: string;
+  name: string;
+  description: string;
+  dogPrice: number;
+  catPrice: number;
+  icon: string;
+  duration: string;
+}
+
+export interface Doctor {
+  id: string;
+  name: string;
+  specialization: string;
+  experience: number;
+  rating: number;
+  avatar: string;
+}
+
+export interface Address {
+  id: string;
+  label: string;
+  house: string;
+  area: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+export interface LocationOption {
+  name: string;
+  active: boolean;
+}
+
+export interface BookingState {
+  step: number;
+  selectedPets: Pet[];
+  selectedServices: ServiceItem[];
+  location: { state: string; city: string };
+  address: Address | null;
+  paymentMethod: 'online' | 'offline' | null;
+}
+
+export interface Booking {
+  id: string;
+  serviceType: string;
+  pets: Pet[];
+  services: ServiceItem[];
+  address: Address;
+  date: string;
+  time: string;
+  status: 'upcoming' | 'in-progress' | 'completed' | 'cancelled';
+  total: number;
+  partnerName: string;
+}
+
+export interface User {
+  name: string;
+  phone: string;
+  pets: Pet[];
+  addresses: Address[];
+}
+
+export function calcTotal(selectedPets: Pet[], selectedServices: ServiceItem[]): number {
+  return selectedPets.reduce((total, pet) => {
+    return total + selectedServices.reduce((sum, service) => {
+      return sum + (pet.type === 'dog' ? service.dogPrice : service.catPrice);
+    }, 0);
+  }, 0);
+}
+
+export function generateId(): string {
+  return Math.random().toString(36).substring(2, 10);
+}
