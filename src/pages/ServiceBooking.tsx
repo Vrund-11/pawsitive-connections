@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { getServicesForType, getServiceCategoryName } from '@/data/services';
@@ -25,18 +25,21 @@ const stepLabels = [
   'Payment',
 ];
 
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem('canovet_current_user') || 'null');
+  } catch {
+    return null;
+  }
+}
+
 const ServiceBooking = () => {
   const { type = 'grooming' } = useParams();
   const navigate = useNavigate();
   const services = getServicesForType(type);
   const categoryName = getServiceCategoryName(type);
 
-  // Check login
-  const currentUser = JSON.parse(localStorage.getItem('canovet_current_user') || 'null');
-  if (!currentUser) {
-    navigate(`/login?redirect=/book/${type}`, { replace: true });
-    return null;
-  }
+  const currentUser = getCurrentUser();
 
   const [booking, setBooking] = useState<BookingState>({
     step: 1,
@@ -48,20 +51,25 @@ const ServiceBooking = () => {
   });
 
   const [allPets, setAllPets] = useState<Pet[]>(() => {
-    return currentUser.pets?.length > 0 ? currentUser.pets : samplePets;
+    return currentUser?.pets?.length > 0 ? currentUser.pets : samplePets;
   });
 
   const [allAddresses, setAllAddresses] = useState<Address[]>(() => {
-    return currentUser.addresses?.length > 0 ? currentUser.addresses : sampleAddresses;
+    return currentUser?.addresses?.length > 0 ? currentUser.addresses : sampleAddresses;
   });
 
   const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) {
+      navigate(`/login?redirect=/book/${type}`, { replace: true });
+    }
+  }, [currentUser, navigate, type]);
 
   const setStep = (step: number) => setBooking(b => ({ ...b, step }));
 
   const handleAddPet = (pet: Pet) => {
     setAllPets(prev => [...prev, pet]);
-    // Persist to localStorage
     const user = { ...currentUser, pets: [...allPets, pet] };
     localStorage.setItem('canovet_current_user', JSON.stringify(user));
     const users = JSON.parse(localStorage.getItem('canovet_users') || '{}');
@@ -86,6 +94,8 @@ const ServiceBooking = () => {
     setIsSuccess(true);
   };
 
+  if (!currentUser) return null;
+
   if (isSuccess && booking.address) {
     return (
       <div className="min-h-screen bg-background max-w-md mx-auto">
@@ -100,7 +110,6 @@ const ServiceBooking = () => {
 
   return (
     <div className="min-h-screen bg-background max-w-md mx-auto">
-      {/* Header */}
       <div className="sticky top-0 z-50 bg-card/80 backdrop-blur-lg border-b border-border pt-safe">
         <div className="flex items-center gap-3 px-4 h-14">
           <button onClick={() => booking.step === 1 ? navigate(-1) : setStep(booking.step - 1)}>
@@ -113,7 +122,6 @@ const ServiceBooking = () => {
         )}
       </div>
 
-      {/* Steps */}
       {booking.step === 1 && <HowItWorks onNext={() => setStep(2)} />}
 
       {booking.step === 2 && (
