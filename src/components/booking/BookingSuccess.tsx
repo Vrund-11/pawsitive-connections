@@ -3,16 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Calendar, MapPin } from 'lucide-react';
 import type { Pet, ServiceItem, Address } from '@/types';
 import { calcTotal } from '@/types';
+import { format } from 'date-fns';
 
 interface BookingSuccessProps {
   pets: Pet[];
   services: ServiceItem[];
   address: Address;
+  selectedDate?: Date | null;
+  selectedTime?: string | null;
 }
 
-const BookingSuccess = ({ pets, services, address }: BookingSuccessProps) => {
+const BookingSuccess = ({ pets, services, address, selectedDate, selectedTime }: BookingSuccessProps) => {
   const navigate = useNavigate();
   const total = calcTotal(pets, services);
+
+  const dateLabel = selectedDate ? format(selectedDate, 'PPP') : 'Today';
+  const timeLabel = selectedTime || 'As soon as possible';
 
   return (
     <div className="px-4 py-8 text-center animate-fade-in-up">
@@ -28,14 +34,14 @@ const BookingSuccess = ({ pets, services, address }: BookingSuccessProps) => {
       <div className="bg-card rounded-3xl border border-border p-5 text-left mb-6">
         <div className="flex items-center gap-2 mb-3">
           <Calendar className="w-4 h-4 text-primary" />
-          <span className="text-sm text-foreground font-medium">Today • As soon as possible</span>
+          <span className="text-sm text-foreground font-medium">{dateLabel} • {timeLabel}</span>
         </div>
 
         <div className="flex items-start gap-2 mb-4">
           <MapPin className="w-4 h-4 text-primary mt-0.5" />
           <div>
             <span className="text-sm text-foreground font-medium">{address.label}</span>
-            <p className="text-xs text-muted-foreground">{address.house}, {address.area}</p>
+            <p className="text-xs text-muted-foreground">{address.house}{address.area ? `, ${address.area}` : ''}</p>
           </div>
         </div>
 

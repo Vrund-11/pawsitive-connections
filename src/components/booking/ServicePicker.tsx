@@ -1,8 +1,25 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, Scissors, Stethoscope, Hospital, Scan, Droplets, Activity, Syringe, Pill, ShieldPlus, Bath, Hand, Ear, Smile, Sparkles } from 'lucide-react';
 import type { ServiceItem, Pet } from '@/types';
 import { calcTotal } from '@/types';
+
+const serviceIconMap: Record<string, React.ReactNode> = {
+  bath: <Bath className="w-5 h-5 text-primary" />,
+  scissors: <Scissors className="w-5 h-5 text-primary" />,
+  hand: <Hand className="w-5 h-5 text-primary" />,
+  ear: <Ear className="w-5 h-5 text-primary" />,
+  smile: <Smile className="w-5 h-5 text-primary" />,
+  sparkles: <Sparkles className="w-5 h-5 text-primary" />,
+  stethoscope: <Stethoscope className="w-5 h-5 text-primary" />,
+  syringe: <Syringe className="w-5 h-5 text-primary" />,
+  pill: <Pill className="w-5 h-5 text-primary" />,
+  'shield-plus': <ShieldPlus className="w-5 h-5 text-primary" />,
+  hospital: <Hospital className="w-5 h-5 text-primary" />,
+  scan: <Scan className="w-5 h-5 text-primary" />,
+  droplets: <Droplets className="w-5 h-5 text-primary" />,
+  activity: <Activity className="w-5 h-5 text-primary" />,
+};
 
 interface ServicePickerProps {
   services: ServiceItem[];
@@ -49,7 +66,9 @@ const ServicePicker = ({ services, selectedServices, selectedPets, onSelect, onN
                   : 'border-border bg-card'
               )}
             >
-              <span className="text-2xl mt-0.5">{service.icon}</span>
+              <div className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
+                {serviceIconMap[service.icon] || <Sparkles className="w-5 h-5 text-primary" />}
+              </div>
               <div className="flex-1">
                 <h3 className="font-semibold text-foreground text-sm">{service.name}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">{service.description}</p>

@@ -1,6 +1,15 @@
 import { serviceCategories } from '@/data/services';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { Scissors, Stethoscope, Hospital, Beef, GraduationCap } from 'lucide-react';
+
+const iconMap: Record<string, React.ReactNode> = {
+  scissors: <Scissors className="w-7 h-7 text-primary" />,
+  stethoscope: <Stethoscope className="w-7 h-7 text-primary" />,
+  hospital: <Hospital className="w-7 h-7 text-primary" />,
+  beef: <Beef className="w-7 h-7 text-primary" />,
+  'graduation-cap': <GraduationCap className="w-7 h-7 text-primary" />,
+};
 
 const ServiceGrid = () => {
   const navigate = useNavigate();
@@ -22,7 +31,9 @@ const ServiceGrid = () => {
             )}
             style={{ animationDelay: `${i * 80}ms` }}
           >
-            <span className="text-3xl">{service.icon}</span>
+            <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center">
+              {iconMap[service.icon] || <Scissors className="w-7 h-7 text-primary" />}
+            </div>
             <span className="text-xs font-medium text-foreground text-center leading-tight">
               {service.name}
             </span>
