@@ -47,6 +47,16 @@ export interface Address {
   pincode: string;
 }
 
+export interface Clinic {
+  id: string;
+  name: string;
+  address: string;
+  rating: number;
+  timing: string;
+  distance: string;
+  city: string;
+}
+
 export interface LocationOption {
   name: string;
   active: boolean;
@@ -56,8 +66,10 @@ export interface BookingState {
   step: number;
   selectedPets: Pet[];
   selectedServices: ServiceItem[];
-  location: { state: string; city: string };
+  selectedDate: Date | null;
+  selectedTime: string | null;
   address: Address | null;
+  selectedClinic: Clinic | null;
   paymentMethod: 'online' | 'offline' | null;
 }
 

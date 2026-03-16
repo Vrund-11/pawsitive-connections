@@ -1,29 +1,20 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { getServicesForType, getServiceCategoryName } from '@/data/services';
-import { samplePets, sampleAddresses } from '@/data/mockData';
-import type { Pet, ServiceItem, Address, BookingState } from '@/types';
+import { clinics } from '@/data/clinics';
+import type { Pet, ServiceItem, Address, BookingState, Clinic } from '@/types';
 
 import StepProgress from '@/components/booking/StepProgress';
 import HowItWorks from '@/components/booking/HowItWorks';
 import PetSelector from '@/components/booking/PetSelector';
 import ServicePicker from '@/components/booking/ServicePicker';
-import LocationPicker from '@/components/booking/LocationPicker';
+import DateTimePicker from '@/components/booking/DateTimePicker';
 import AddressPicker from '@/components/booking/AddressPicker';
+import ClinicSelector from '@/components/booking/ClinicSelector';
 import SearchingPartner from '@/components/booking/SearchingPartner';
 import PaymentOptions from '@/components/booking/PaymentOptions';
 import BookingSuccess from '@/components/booking/BookingSuccess';
-
-const stepLabels = [
-  'How it works',
-  'Select pets',
-  'Choose services',
-  'Select location',
-  'Delivery address',
-  'Finding partner',
-  'Payment',
-];
 
 function getCurrentUser() {
   try {
@@ -38,52 +29,61 @@ const ServiceBooking = () => {
   const navigate = useNavigate();
   const services = getServicesForType(type);
   const categoryName = getServiceCategoryName(type);
+  const isClinic = type === 'at-clinic';
 
   const currentUser = getCurrentUser();
+
+  // Steps: 1=HowItWorks, 2=Pets, 3=Services, 4=DateTime, 5=Address (or ClinicSelector for at-clinic), 6=SearchingPartner, 7=Payment
+  const stepLabels = isClinic
+    ? ['How it works', 'Select pets', 'Choose services', 'Pick date & time', 'Select clinic', 'Finding partner', 'Payment']
+    : ['How it works', 'Select pets', 'Choose services', 'Pick date & time', 'Delivery address', 'Finding partner', 'Payment'];
 
   const [booking, setBooking] = useState<BookingState>({
     step: 1,
     selectedPets: [],
     selectedServices: [],
-    location: { state: '', city: '' },
+    selectedDate: null,
+    selectedTime: null,
     address: null,
+    selectedClinic: null,
     paymentMethod: null,
   });
 
+  // New user = empty arrays; existing user = fetch from localStorage
   const [allPets, setAllPets] = useState<Pet[]>(() => {
-    return currentUser?.pets?.length > 0 ? currentUser.pets : samplePets;
+    return currentUser?.pets?.length > 0 ? currentUser.pets : [];
   });
 
   const [allAddresses, setAllAddresses] = useState<Address[]>(() => {
-    return currentUser?.addresses?.length > 0 ? currentUser.addresses : sampleAddresses;
+    return currentUser?.addresses?.length > 0 ? currentUser.addresses : [];
   });
 
   const [isSuccess, setIsSuccess] = useState(false);
 
-  useEffect(() => {
-    if (!currentUser) {
-      navigate(`/login?redirect=/book/${type}`, { replace: true });
-    }
-  }, [currentUser, navigate, type]);
-
   const setStep = (step: number) => setBooking(b => ({ ...b, step }));
 
   const handleAddPet = (pet: Pet) => {
-    setAllPets(prev => [...prev, pet]);
-    const user = { ...currentUser, pets: [...allPets, pet] };
-    localStorage.setItem('canovet_current_user', JSON.stringify(user));
-    const users = JSON.parse(localStorage.getItem('canovet_users') || '{}');
-    users[currentUser.phone] = user;
-    localStorage.setItem('canovet_users', JSON.stringify(users));
+    setAllPets(prev => {
+      const updated = [...prev, pet];
+      const user = { ...currentUser, pets: updated };
+      localStorage.setItem('canovet_current_user', JSON.stringify(user));
+      const users = JSON.parse(localStorage.getItem('canovet_users') || '{}');
+      if (currentUser?.phone) { users[currentUser.phone] = user; }
+      localStorage.setItem('canovet_users', JSON.stringify(users));
+      return updated;
+    });
   };
 
   const handleAddAddress = (address: Address) => {
-    setAllAddresses(prev => [...prev, address]);
-    const user = { ...currentUser, addresses: [...allAddresses, address] };
-    localStorage.setItem('canovet_current_user', JSON.stringify(user));
-    const users = JSON.parse(localStorage.getItem('canovet_users') || '{}');
-    users[currentUser.phone] = user;
-    localStorage.setItem('canovet_users', JSON.stringify(users));
+    setAllAddresses(prev => {
+      const updated = [...prev, address];
+      const user = { ...currentUser, addresses: updated };
+      localStorage.setItem('canovet_current_user', JSON.stringify(user));
+      const users = JSON.parse(localStorage.getItem('canovet_users') || '{}');
+      if (currentUser?.phone) { users[currentUser.phone] = user; }
+      localStorage.setItem('canovet_users', JSON.stringify(users));
+      return updated;
+    });
   };
 
   const handlePartnerFound = useCallback(() => {
@@ -94,15 +94,30 @@ const ServiceBooking = () => {
     setIsSuccess(true);
   };
 
-  if (!currentUser) return null;
+  // Redirect to login if not logged in
+  if (!currentUser) {
+    navigate(`/login?redirect=/book/${type}`, { replace: true });
+    return null;
+  }
 
-  if (isSuccess && booking.address) {
+  if (isSuccess && (booking.address || booking.selectedClinic)) {
+    const displayAddress = booking.address || {
+      id: 'clinic',
+      label: booking.selectedClinic?.name || 'Clinic',
+      house: booking.selectedClinic?.address || '',
+      area: '',
+      city: booking.selectedClinic?.city || '',
+      state: 'Gujarat',
+      pincode: '',
+    };
     return (
       <div className="min-h-screen bg-background max-w-md mx-auto">
         <BookingSuccess
           pets={booking.selectedPets}
           services={booking.selectedServices}
-          address={booking.address}
+          address={displayAddress}
+          selectedDate={booking.selectedDate}
+          selectedTime={booking.selectedTime}
         />
       </div>
     );
@@ -147,24 +162,32 @@ const ServiceBooking = () => {
       )}
 
       {booking.step === 4 && (
-        <LocationPicker
-          selectedState={booking.location.state}
-          selectedCity={booking.location.city}
-          onSelectState={(state) => setBooking(b => ({ ...b, location: { ...b.location, state } }))}
-          onSelectCity={(city) => setBooking(b => ({ ...b, location: { ...b.location, city } }))}
+        <DateTimePicker
+          selectedDate={booking.selectedDate}
+          selectedTime={booking.selectedTime}
+          onSelectDate={(date) => setBooking(b => ({ ...b, selectedDate: date }))}
+          onSelectTime={(time) => setBooking(b => ({ ...b, selectedTime: time }))}
           onNext={() => setStep(5)}
           onBack={() => setStep(3)}
         />
       )}
 
-      {booking.step === 5 && (
+      {booking.step === 5 && !isClinic && (
         <AddressPicker
           addresses={allAddresses}
           selectedAddress={booking.address}
-          selectedCity={booking.location.city}
-          selectedState={booking.location.state}
           onSelect={(addr) => setBooking(b => ({ ...b, address: addr }))}
           onAddAddress={handleAddAddress}
+          onNext={() => setStep(6)}
+          onBack={() => setStep(4)}
+        />
+      )}
+
+      {booking.step === 5 && isClinic && (
+        <ClinicSelector
+          clinics={clinics}
+          selectedClinic={booking.selectedClinic}
+          onSelect={(clinic) => setBooking(b => ({ ...b, selectedClinic: clinic }))}
           onNext={() => setStep(6)}
           onBack={() => setStep(4)}
         />
