@@ -1,7 +1,7 @@
 import { MapPin } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import NavLink from '../NavLink';
+
 
 const navItems = [
   { label: 'Home', path: '/' },
