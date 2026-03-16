@@ -16,8 +16,8 @@ const ServiceGrid = () => {
 
   return (
     <section className="px-4 py-6">
-      <h2 className="text-lg font-bold text-foreground mb-4">Our Services</h2>
-      <div className="grid grid-cols-3 gap-3">
+      <h2 className="text-lg font-bold text-foreground mb-4 lg:text-xl">Our Services</h2>
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
         {serviceCategories.map((service, i) => (
           <button
             key={service.id}
@@ -34,7 +34,7 @@ const ServiceGrid = () => {
             <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center">
               {iconMap[service.icon] || <Scissors className="w-7 h-7 text-primary" />}
             </div>
-            <span className="text-xs font-medium text-foreground text-center leading-tight">
+            <span className="text-xs font-medium text-foreground text-center leading-tight lg:text-sm">
               {service.name}
             </span>
             {!service.active && (

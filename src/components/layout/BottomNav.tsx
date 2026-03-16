@@ -13,7 +13,7 @@ const BottomNav = () => {
   const navigate = useNavigate();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-lg border-t border-border pb-safe">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-lg border-t border-border pb-safe lg:hidden">
       <div className="flex items-center justify-around h-16 max-w-md mx-auto">
         {tabs.map(({ icon: Icon, label, path }) => {
           const isActive = location.pathname === path;

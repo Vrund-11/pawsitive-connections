@@ -8,9 +8,13 @@ interface AppShellProps {
 
 const AppShell = ({ children, hideNav = false }: AppShellProps) => {
   return (
-    <div className="min-h-screen bg-background max-w-md mx-auto relative">
+    <div className="min-h-screen bg-background relative">
       {!hideNav && <Navbar />}
-      <main className={hideNav ? '' : 'safe-bottom'}>{children}</main>
+      <main className={hideNav ? '' : 'safe-bottom lg:pb-0'}>
+        <div className="max-w-6xl mx-auto">
+          {children}
+        </div>
+      </main>
       {!hideNav && <BottomNav />}
     </div>
   );
