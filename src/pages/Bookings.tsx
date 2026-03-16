@@ -13,11 +13,11 @@ const statusColors: Record<string, string> = {
 const Bookings = () => {
   return (
     <AppShell>
-      <div className="px-4 py-6">
-        <h1 className="text-xl font-bold text-foreground mb-1">My Bookings</h1>
+      <div className="px-4 py-6 max-w-3xl mx-auto">
+        <h1 className="text-xl font-bold text-foreground mb-1 lg:text-2xl">My Bookings</h1>
         <p className="text-sm text-muted-foreground mb-6">Track your pet care appointments 📋</p>
 
-        <div className="space-y-4">
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
           {sampleBookings.map((booking, i) => (
             <div
               key={booking.id}

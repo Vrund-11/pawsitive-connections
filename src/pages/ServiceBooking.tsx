@@ -33,7 +33,6 @@ const ServiceBooking = () => {
 
   const currentUser = getCurrentUser();
 
-  // Steps: 1=HowItWorks, 2=Pets, 3=Services, 4=DateTime, 5=Address (or ClinicSelector for at-clinic), 6=SearchingPartner, 7=Payment
   const stepLabels = isClinic
     ? ['How it works', 'Select pets', 'Choose services', 'Pick date & time', 'Select clinic', 'Finding partner', 'Payment']
     : ['How it works', 'Select pets', 'Choose services', 'Pick date & time', 'Delivery address', 'Finding partner', 'Payment'];
@@ -49,7 +48,6 @@ const ServiceBooking = () => {
     paymentMethod: null,
   });
 
-  // New user = empty arrays; existing user = fetch from localStorage
   const [allPets, setAllPets] = useState<Pet[]>(() => {
     return currentUser?.pets?.length > 0 ? currentUser.pets : [];
   });
@@ -94,7 +92,6 @@ const ServiceBooking = () => {
     setIsSuccess(true);
   };
 
-  // Redirect to login if not logged in
   if (!currentUser) {
     navigate(`/login?redirect=/book/${type}`, { replace: true });
     return null;
@@ -111,100 +108,106 @@ const ServiceBooking = () => {
       pincode: '',
     };
     return (
-      <div className="min-h-screen bg-background max-w-md mx-auto">
-        <BookingSuccess
-          pets={booking.selectedPets}
-          services={booking.selectedServices}
-          address={displayAddress}
-          selectedDate={booking.selectedDate}
-          selectedTime={booking.selectedTime}
-        />
+      <div className="min-h-screen bg-background">
+        <div className="max-w-lg mx-auto">
+          <BookingSuccess
+            pets={booking.selectedPets}
+            services={booking.selectedServices}
+            address={displayAddress}
+            selectedDate={booking.selectedDate}
+            selectedTime={booking.selectedTime}
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background max-w-md mx-auto">
+    <div className="min-h-screen bg-background">
       <div className="sticky top-0 z-50 bg-card/80 backdrop-blur-lg border-b border-border pt-safe">
-        <div className="flex items-center gap-3 px-4 h-14">
+        <div className="max-w-lg mx-auto flex items-center gap-3 px-4 h-14">
           <button onClick={() => booking.step === 1 ? navigate(-1) : setStep(booking.step - 1)}>
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <h1 className="text-base font-semibold text-foreground">{categoryName}</h1>
         </div>
         {booking.step < 6 && (
-          <StepProgress currentStep={booking.step} totalSteps={7} labels={stepLabels} />
+          <div className="max-w-lg mx-auto">
+            <StepProgress currentStep={booking.step} totalSteps={7} labels={stepLabels} />
+          </div>
         )}
       </div>
 
-      {booking.step === 1 && <HowItWorks onNext={() => setStep(2)} />}
+      <div className="max-w-lg mx-auto">
+        {booking.step === 1 && <HowItWorks onNext={() => setStep(2)} />}
 
-      {booking.step === 2 && (
-        <PetSelector
-          pets={allPets}
-          selectedPets={booking.selectedPets}
-          onSelect={(pets) => setBooking(b => ({ ...b, selectedPets: pets }))}
-          onAddPet={handleAddPet}
-          onNext={() => setStep(3)}
-          onBack={() => setStep(1)}
-        />
-      )}
+        {booking.step === 2 && (
+          <PetSelector
+            pets={allPets}
+            selectedPets={booking.selectedPets}
+            onSelect={(pets) => setBooking(b => ({ ...b, selectedPets: pets }))}
+            onAddPet={handleAddPet}
+            onNext={() => setStep(3)}
+            onBack={() => setStep(1)}
+          />
+        )}
 
-      {booking.step === 3 && (
-        <ServicePicker
-          services={services}
-          selectedServices={booking.selectedServices}
-          selectedPets={booking.selectedPets}
-          onSelect={(s) => setBooking(b => ({ ...b, selectedServices: s }))}
-          onNext={() => setStep(4)}
-          onBack={() => setStep(2)}
-        />
-      )}
+        {booking.step === 3 && (
+          <ServicePicker
+            services={services}
+            selectedServices={booking.selectedServices}
+            selectedPets={booking.selectedPets}
+            onSelect={(s) => setBooking(b => ({ ...b, selectedServices: s }))}
+            onNext={() => setStep(4)}
+            onBack={() => setStep(2)}
+          />
+        )}
 
-      {booking.step === 4 && (
-        <DateTimePicker
-          selectedDate={booking.selectedDate}
-          selectedTime={booking.selectedTime}
-          onSelectDate={(date) => setBooking(b => ({ ...b, selectedDate: date }))}
-          onSelectTime={(time) => setBooking(b => ({ ...b, selectedTime: time }))}
-          onNext={() => setStep(5)}
-          onBack={() => setStep(3)}
-        />
-      )}
+        {booking.step === 4 && (
+          <DateTimePicker
+            selectedDate={booking.selectedDate}
+            selectedTime={booking.selectedTime}
+            onSelectDate={(date) => setBooking(b => ({ ...b, selectedDate: date }))}
+            onSelectTime={(time) => setBooking(b => ({ ...b, selectedTime: time }))}
+            onNext={() => setStep(5)}
+            onBack={() => setStep(3)}
+          />
+        )}
 
-      {booking.step === 5 && !isClinic && (
-        <AddressPicker
-          addresses={allAddresses}
-          selectedAddress={booking.address}
-          onSelect={(addr) => setBooking(b => ({ ...b, address: addr }))}
-          onAddAddress={handleAddAddress}
-          onNext={() => setStep(6)}
-          onBack={() => setStep(4)}
-        />
-      )}
+        {booking.step === 5 && !isClinic && (
+          <AddressPicker
+            addresses={allAddresses}
+            selectedAddress={booking.address}
+            onSelect={(addr) => setBooking(b => ({ ...b, address: addr }))}
+            onAddAddress={handleAddAddress}
+            onNext={() => setStep(6)}
+            onBack={() => setStep(4)}
+          />
+        )}
 
-      {booking.step === 5 && isClinic && (
-        <ClinicSelector
-          clinics={clinics}
-          selectedClinic={booking.selectedClinic}
-          onSelect={(clinic) => setBooking(b => ({ ...b, selectedClinic: clinic }))}
-          onNext={() => setStep(6)}
-          onBack={() => setStep(4)}
-        />
-      )}
+        {booking.step === 5 && isClinic && (
+          <ClinicSelector
+            clinics={clinics}
+            selectedClinic={booking.selectedClinic}
+            onSelect={(clinic) => setBooking(b => ({ ...b, selectedClinic: clinic }))}
+            onNext={() => setStep(6)}
+            onBack={() => setStep(4)}
+          />
+        )}
 
-      {booking.step === 6 && <SearchingPartner onFound={handlePartnerFound} />}
+        {booking.step === 6 && <SearchingPartner onFound={handlePartnerFound} />}
 
-      {booking.step === 7 && (
-        <PaymentOptions
-          selectedPets={booking.selectedPets}
-          selectedServices={booking.selectedServices}
-          paymentMethod={booking.paymentMethod}
-          onSelectPayment={(m) => setBooking(b => ({ ...b, paymentMethod: m }))}
-          onConfirm={handleConfirmBooking}
-          onBack={() => setStep(5)}
-        />
-      )}
+        {booking.step === 7 && (
+          <PaymentOptions
+            selectedPets={booking.selectedPets}
+            selectedServices={booking.selectedServices}
+            paymentMethod={booking.paymentMethod}
+            onSelectPayment={(m) => setBooking(b => ({ ...b, paymentMethod: m }))}
+            onConfirm={handleConfirmBooking}
+            onBack={() => setStep(5)}
+          />
+        )}
+      </div>
     </div>
   );
 };
