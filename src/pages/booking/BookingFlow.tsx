@@ -50,23 +50,23 @@ const BookingFlow = () => {
   const { draft, setDraft, resetDraft } = useBookingDraft();
   const [editing, setEditing] = useState<string | null>(null);
 
-  const serviceKey: ServiceKey = isServiceKey(service) ? service : 'grooming';
+  // service can be missing on the rebook route — fall back to draft
+  const serviceKey: ServiceKey = isServiceKey(service)
+    ? service
+    : (draft.serviceKey ?? 'grooming');
   const isClinic = serviceKey === 'at-clinic';
 
   const currentUser = getCurrentUser();
   const [savedPets, setSavedPets] = useState<Pet[]>(currentUser?.pets ?? []);
   const [savedAddresses, setSavedAddresses] = useState<Address[]>(currentUser?.addresses ?? []);
 
-  // Initialize / re-align draft to current service
+  // When navigated via URL (e.g. /book/grooming), re-init draft for that service
   useEffect(() => {
-    if (draft.serviceKey !== serviceKey || !draft.lockedPartner) {
-      // start fresh whenever service changes (unless user is in a locked rebook flow)
-      if (!draft.lockedPartner || draft.serviceKey !== serviceKey) {
-        resetDraft({ serviceKey });
-      }
+    if (isServiceKey(service) && draft.serviceKey !== service && !draft.lockedPartner) {
+      resetDraft({ serviceKey: service });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serviceKey]);
+  }, [service]);
 
   if (!currentUser) {
     navigate(`/login?redirect=/book/${serviceKey}`, { replace: true });
