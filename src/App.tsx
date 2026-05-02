@@ -4,13 +4,23 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+import { BookingDraftProvider } from "@/context/BookingDraftProvider";
+
 import Home from "./pages/Home";
 import Login from "./pages/Login";
-import ServiceBooking from "./pages/ServiceBooking";
 import Bookings from "./pages/Bookings";
 import Profile from "./pages/Profile";
+import Accessories from "./pages/Accessories";
+import Pets from "./pages/Pets";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
+
+import BookingFlow from "./pages/booking/BookingFlow";
+import Payment from "./pages/booking/Payment";
+import Assigning from "./pages/booking/Assigning";
+import Success from "./pages/booking/Success";
+import BookingDetail from "./pages/bookings/BookingDetail";
+import Rebook from "./pages/bookings/Rebook";
 
 const queryClient = new QueryClient();
 
@@ -20,15 +30,27 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/book/:type" element={<ServiceBooking />} />
-          <Route path="/bookings" element={<Bookings />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/coming-soon" element={<ComingSoon />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <BookingDraftProvider>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/accessories" element={<Accessories />} />
+            <Route path="/pets" element={<Pets />} />
+
+            <Route path="/book/:service" element={<BookingFlow />} />
+            <Route path="/book/:service/payment" element={<Payment />} />
+            <Route path="/book/:service/assigning" element={<Assigning />} />
+            <Route path="/book/success" element={<Success />} />
+
+            <Route path="/bookings" element={<Bookings />} />
+            <Route path="/bookings/:id" element={<BookingDetail />} />
+            <Route path="/bookings/:id/rebook" element={<Rebook />} />
+
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/coming-soon" element={<ComingSoon />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BookingDraftProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

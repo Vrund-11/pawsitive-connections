@@ -1,7 +1,15 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AppShell from '@/components/layout/AppShell';
 import { cn } from '@/lib/utils';
-import { Calendar, MapPin, Clock } from 'lucide-react';
-import { sampleBookings } from '@/data/mockData';
+import { Calendar, MapPin, Clock, RefreshCw } from 'lucide-react';
+import { format } from 'date-fns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { loadBookings } from '@/lib/bookingsStore';
+import { SLOTS, getServiceLabel } from '@/data/serviceVariants';
+import { useBookingDraft } from '@/context/BookingDraftProvider';
+import type { Booking } from '@/types';
+import { Button } from '@/components/ui/button';
 
 const statusColors: Record<string, string> = {
   upcoming: 'bg-primary/10 text-primary',
@@ -11,68 +19,147 @@ const statusColors: Record<string, string> = {
 };
 
 const Bookings = () => {
+  const navigate = useNavigate();
+  const { resetDraft } = useBookingDraft();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+
+  useEffect(() => { setBookings(loadBookings()); }, []);
+
+  const { upcoming, past } = useMemo(() => {
+    const u: Booking[] = [];
+    const p: Booking[] = [];
+    bookings.forEach(b => {
+      if (b.status === 'upcoming' || b.status === 'in-progress') u.push(b);
+      else p.push(b);
+    });
+    return { upcoming: u, past: p };
+  }, [bookings]);
+
+  const rebook = (b: Booking) => {
+    if (!b.partner) {
+      navigate(`/book/${b.serviceKey}`);
+      return;
+    }
+    resetDraft({
+      serviceKey: b.serviceKey,
+      partner: b.partner,
+      lockedPartner: true,
+    });
+    navigate(`/bookings/${b.id}/rebook`);
+  };
+
+  const renderCard = (b: Booking, i: number, showRebook: boolean) => {
+    const slotLabel = SLOTS.find(s => s.key === b.slot.slot)?.label ?? '';
+    return (
+      <div
+        key={b.id}
+        className="bg-card rounded-3xl border border-border p-4 animate-fade-in-up"
+        style={{ animationDelay: `${i * 80}ms` }}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <span className="text-lg">{b.serviceKey === 'grooming' ? '✂️' : b.serviceKey === 'vet-on-call' ? '🩺' : '🏥'}</span>
+            <h3 className="font-semibold text-foreground text-sm">{getServiceLabel(b.serviceKey)} · {b.variant.name}</h3>
+          </div>
+          <span className={cn('text-[10px] font-medium px-2.5 py-1 rounded-full capitalize', statusColors[b.status])}>
+            {b.status}
+          </span>
+        </div>
+
+        <div className="space-y-1.5 mb-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Calendar className="w-3 h-3" />
+            <span>{format(new Date(b.slot.date), 'EEE, d MMM yyyy')}</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Clock className="w-3 h-3" />
+            <span>{slotLabel}</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <MapPin className="w-3 h-3" />
+            <span>{b.clinic?.name ?? `${b.address?.area ?? ''}, ${b.address?.city ?? ''}`}</span>
+          </div>
+        </div>
+
+        {b.partner && (
+          <div className="flex items-center gap-2 bg-secondary/60 rounded-2xl px-3 py-2 mb-3">
+            <span className="text-xl">{b.partner.photo}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-foreground truncate">{b.partner.name}</p>
+              <p className="text-[10px] text-muted-foreground">⭐ {b.partner.rating} · {b.partner.jobsDone} jobs</p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-3 border-t border-border">
+          <div className="flex gap-1.5 flex-wrap">
+            {b.pets.map(pet => (
+              <span key={pet.id} className="text-xs bg-muted rounded-full px-2 py-0.5">
+                {pet.type === 'dog' ? '🐕' : '🐈'} {pet.name}
+              </span>
+            ))}
+          </div>
+          <span className="text-sm font-bold text-primary">₹{b.total}</span>
+        </div>
+
+        <div className="flex gap-2 mt-3">
+          <Button variant="outline" size="sm" onClick={() => navigate(`/bookings/${b.id}`)} className="flex-1 rounded-full text-xs">
+            View Details
+          </Button>
+          {showRebook && (
+            <Button size="sm" onClick={() => rebook(b)} className="flex-1 rounded-full text-xs">
+              <RefreshCw className="w-3 h-3 mr-1" />
+              {b.partner ? `Book again with ${b.partner.name.split(' ')[0]}` : 'Book again'}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <AppShell>
       <div className="px-4 py-6 max-w-3xl mx-auto">
         <h1 className="text-xl font-bold text-foreground mb-1 lg:text-2xl">My Bookings</h1>
-        <p className="text-sm text-muted-foreground mb-6">Track your pet care appointments 📋</p>
+        <p className="text-sm text-muted-foreground mb-5">Track your pet care appointments 📋</p>
 
-        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
-          {sampleBookings.map((booking, i) => (
-            <div
-              key={booking.id}
-              className="bg-card rounded-3xl border border-border p-4 animate-fade-in-up"
-              style={{ animationDelay: `${i * 100}ms` }}
-            >
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">{booking.serviceType === 'grooming' ? '✂️' : '🩺'}</span>
-                  <h3 className="font-semibold text-foreground text-sm capitalize">{booking.serviceType.replace('-', ' ')}</h3>
-                </div>
-                <span className={cn('text-[10px] font-medium px-2.5 py-1 rounded-full capitalize', statusColors[booking.status])}>
-                  {booking.status}
-                </span>
+        <Tabs defaultValue="upcoming">
+          <TabsList className="grid grid-cols-2 mb-4 rounded-full bg-muted">
+            <TabsTrigger value="upcoming" className="rounded-full">Upcoming ({upcoming.length})</TabsTrigger>
+            <TabsTrigger value="past" className="rounded-full">Past ({past.length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="upcoming">
+            {upcoming.length === 0 ? (
+              <Empty text="No upcoming bookings yet." />
+            ) : (
+              <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+                {upcoming.map((b, i) => renderCard(b, i, false))}
               </div>
+            )}
+          </TabsContent>
 
-              <div className="space-y-1.5 mb-3">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Calendar className="w-3 h-3" />
-                  <span>{booking.date}</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Clock className="w-3 h-3" />
-                  <span>{booking.time}</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <MapPin className="w-3 h-3" />
-                  <span>{booking.address.area}, {booking.address.city}</span>
-                </div>
+          <TabsContent value="past">
+            {past.length === 0 ? (
+              <Empty text="No past bookings yet." />
+            ) : (
+              <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+                {past.map((b, i) => renderCard(b, i, true))}
               </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-border">
-                <div className="flex gap-1.5">
-                  {booking.pets.map(pet => (
-                    <span key={pet.id} className="text-xs bg-secondary rounded-full px-2 py-0.5">
-                      {pet.type === 'dog' ? '🐕' : '🐈'} {pet.name}
-                    </span>
-                  ))}
-                </div>
-                <span className="text-sm font-bold text-primary">₹{booking.total}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {sampleBookings.length === 0 && (
-          <div className="text-center py-16">
-            <span className="text-5xl block mb-4">📭</span>
-            <p className="text-foreground font-medium">No bookings yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Book a service for your fur baby!</p>
-          </div>
-        )}
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </AppShell>
   );
 };
+
+const Empty = ({ text }: { text: string }) => (
+  <div className="text-center py-12">
+    <span className="text-5xl block mb-4">📭</span>
+    <p className="text-foreground font-medium">{text}</p>
+    <p className="text-sm text-muted-foreground mt-1">Book a service for your fur baby!</p>
+  </div>
+);
 
 export default Bookings;

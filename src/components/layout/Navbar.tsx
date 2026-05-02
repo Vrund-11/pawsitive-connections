@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { label: 'Home', path: '/' },
   { label: 'Bookings', path: '/bookings' },
+  { label: 'Pets', path: '/pets' },
   { label: 'Profile', path: '/profile' },
 ];
 
