@@ -28,10 +28,18 @@ export const serviceCategories: ServiceCategory[] = [
   {
     id: 'pet-accessories',
     name: 'Pet Accessories',
-    description: 'Toys, beds, collars & more (coming soon)',
+    description: 'Toys, beds, collars & more',
     icon: 'shopping-bag',
     route: '/accessories',
-    active: true,
+    active: false,
+  },
+  {
+    id: 'pet-food',
+    name: 'Pet Food',
+    description: 'Curated nutrition for your pet',
+    icon: 'utensils',
+    route: '/pet-food',
+    active: false,
   },
 ];
 
