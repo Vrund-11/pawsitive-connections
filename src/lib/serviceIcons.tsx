@@ -1,6 +1,6 @@
 import {
   Bath, Scissors, Hand, Sparkles, Stethoscope, Syringe, Pill, ShieldPlus,
-  Hospital, Scan, Droplets, Activity, Ear, Smile, ShoppingBag,
+  Hospital, Scan, Droplets, Activity, Ear, Smile, ShoppingBag, Utensils,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -20,6 +20,7 @@ const iconMap: Record<string, ComponentType<{ className?: string }>> = {
   ear: Ear,
   smile: Smile,
   'shopping-bag': ShoppingBag,
+  utensils: Utensils,
 };
 
 export function getServiceIcon(name: string): ComponentType<{ className?: string }> {

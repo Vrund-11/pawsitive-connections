@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 import PetSection from '@/components/booking/sections/PetSection';
-import ClinicSection from '@/components/booking/sections/ClinicSection';
+import ClinicLocationSection from '@/components/booking/sections/ClinicLocationSection';
 import VariantSection from '@/components/booking/sections/VariantSection';
 import SlotSection from '@/components/booking/sections/SlotSection';
 import AddressSection from '@/components/booking/sections/AddressSection';
@@ -72,15 +72,32 @@ const BookingFlow = () => {
     if (next) setSavedAddresses(next.addresses);
   };
 
-  const petsDone = draft.pets.length > 0;
+  // Pick a preferred city for the clinic step from the most recently added address.
+  const preferredAddress = savedAddresses[savedAddresses.length - 1] ?? null;
+  const preferredCity = preferredAddress?.city ?? null;
+  const preferredState = preferredAddress?.state ?? null;
+
+  // Auto-pick a clinic in the preferred city when a new address arrives and no clinic is chosen yet.
+  useEffect(() => {
+    if (!isClinic) return;
+    if (draft.clinic) return;
+    if (!preferredCity) return;
+    const match = clinics.find(c => c.city === preferredCity);
+    if (match) setDraft({ clinic: match });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClinic, preferredCity]);
+
+  // Section completion
   const clinicDone = !isClinic ? true : !!draft.clinic;
+  const petsDone = draft.pets.length > 0;
   const variantDone = !!draft.variant;
   const slotDone = !!draft.slot?.date && !!draft.slot?.slot;
   const addressDone = isClinic ? !!draft.clinic : !!draft.address;
 
   const total = calcTotal(draft.pets, draft.variant);
 
-  const clinicRef = useAutoScrollOn<HTMLDivElement>(petsDone && isClinic, [isClinic]);
+  // Auto-scroll wiring (different order for clinic vs home flows)
+  const petsRef = useAutoScrollOn<HTMLDivElement>(isClinic ? clinicDone : false, [isClinic]);
   const variantRef = useAutoScrollOn<HTMLDivElement>(petsDone && clinicDone);
   const slotRef = useAutoScrollOn<HTMLDivElement>(variantDone);
   const addressRef = useAutoScrollOn<HTMLDivElement>(slotDone && !isClinic);
@@ -91,6 +108,37 @@ const BookingFlow = () => {
     if (!allDone) return;
     navigate(`/book/${serviceKey}/payment`);
   };
+
+  const PetsSection = (
+    <SectionShell
+      title="Select your pets"
+      subtitle="Who's getting pampered? 🐶🐱"
+      refEl={isClinic ? petsRef : (null as unknown as React.Ref<HTMLDivElement>)}
+    >
+      <PetSection
+        savedPets={savedPets}
+        selectedPets={draft.pets}
+        onChange={pets => setDraft({ pets })}
+        onAddPet={handleAddPet}
+      />
+    </SectionShell>
+  );
+
+  const ClinicStep = (
+    <SectionShell
+      title="Choose a clinic"
+      subtitle="Pick your state, city and a partner clinic 🏥"
+      refEl={null as unknown as React.Ref<HTMLDivElement>}
+    >
+      <ClinicLocationSection
+        clinics={clinics}
+        selected={draft.clinic}
+        onSelect={c => setDraft({ clinic: c })}
+        preferredCity={preferredCity}
+        preferredState={preferredState}
+      />
+    </SectionShell>
+  );
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -111,32 +159,9 @@ const BookingFlow = () => {
           </div>
         )}
 
-        <SectionShell
-          title="Select your pets"
-          subtitle="Who's getting pampered? 🐶🐱"
-          refEl={null as unknown as React.Ref<HTMLDivElement>}
-        >
-          <PetSection
-            savedPets={savedPets}
-            selectedPets={draft.pets}
-            onChange={pets => setDraft({ pets })}
-            onAddPet={handleAddPet}
-          />
-        </SectionShell>
-
-        {isClinic && petsDone && (
-          <SectionShell
-            title="Choose a clinic"
-            subtitle="Search nearby partner clinics 🏥"
-            refEl={clinicRef}
-          >
-            <ClinicSection
-              clinics={clinics}
-              selected={draft.clinic}
-              onSelect={c => setDraft({ clinic: c })}
-            />
-          </SectionShell>
-        )}
+        {/* Order changes for at-clinic: Clinic → Pets → Variant → Slot. Home flows: Pets → Variant → Slot → Address. */}
+        {isClinic ? ClinicStep : PetsSection}
+        {isClinic && clinicDone && PetsSection}
 
         {petsDone && clinicDone && (
           <SectionShell
@@ -167,26 +192,32 @@ const BookingFlow = () => {
           </SectionShell>
         )}
 
-        {slotDone && (
+        {slotDone && !isClinic && (
           <SectionShell
-            title={isClinic ? 'Clinic address' : 'Service address'}
-            subtitle={isClinic ? "You'll visit this clinic" : 'Where should we come? 🏠'}
+            title="Service address"
+            subtitle="Where should we come? 🏠"
             refEl={addressRef}
           >
-            {isClinic && draft.clinic ? (
-              <div className="bg-card rounded-2xl border border-border p-4">
-                <h4 className="text-sm font-semibold text-foreground">{draft.clinic.name}</h4>
-                <p className="text-xs text-muted-foreground mt-1">{draft.clinic.address}</p>
-                <p className="text-[11px] text-muted-foreground mt-1">Open {draft.clinic.timing} · {draft.clinic.distance} away</p>
-              </div>
-            ) : (
-              <AddressSection
-                savedAddresses={savedAddresses}
-                selected={draft.address}
-                onSelect={a => setDraft({ address: a })}
-                onAddAddress={handleAddAddress}
-              />
-            )}
+            <AddressSection
+              savedAddresses={savedAddresses}
+              selected={draft.address}
+              onSelect={a => setDraft({ address: a })}
+              onAddAddress={handleAddAddress}
+            />
+          </SectionShell>
+        )}
+
+        {slotDone && isClinic && draft.clinic && (
+          <SectionShell
+            title="Clinic address"
+            subtitle="You'll visit this clinic"
+            refEl={null as unknown as React.Ref<HTMLDivElement>}
+          >
+            <div className="bg-card rounded-2xl border border-border p-4">
+              <h4 className="text-sm font-semibold text-foreground">{draft.clinic.name}</h4>
+              <p className="text-xs text-muted-foreground mt-1">{draft.clinic.address}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Open {draft.clinic.timing}</p>
+            </div>
           </SectionShell>
         )}
 

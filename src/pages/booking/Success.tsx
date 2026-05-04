@@ -26,7 +26,7 @@ const Success = () => {
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <div>
           <p className="text-foreground font-semibold mb-3">Booking not found.</p>
-          <Button onClick={() => navigate('/')} className="rounded-full">Back to Home</Button>
+          <Button onClick={() => navigate('/home')} className="rounded-full">Back to Home</Button>
         </div>
       </div>
     );
@@ -90,7 +90,7 @@ const Success = () => {
           <Button onClick={() => navigate(`/bookings/${booking.id}`)} className="w-full rounded-full h-12 font-semibold shadow-lg shadow-primary/25">
             View Booking
           </Button>
-          <Button variant="outline" onClick={() => navigate('/')} className="w-full rounded-full h-12">
+          <Button variant="outline" onClick={() => navigate('/home')} className="w-full rounded-full h-12">
             Back to Home
           </Button>
         </div>

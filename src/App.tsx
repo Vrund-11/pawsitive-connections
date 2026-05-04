@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { BookingDraftProvider } from "@/context/BookingDraftProvider";
 
+import Splash from "./pages/Splash";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Bookings from "./pages/Bookings";
@@ -32,7 +33,8 @@ const App = () => (
       <BrowserRouter>
         <BookingDraftProvider>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Splash />} />
+            <Route path="/home" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/accessories" element={<Accessories />} />
             <Route path="/pets" element={<Pets />} />

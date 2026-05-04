@@ -9,7 +9,7 @@ type LoginStep = 'phone' | 'otp' | 'name';
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/';
+  const redirect = searchParams.get('redirect') || '/home';
 
   const [step, setStep] = useState<LoginStep>('phone');
   const [phone, setPhone] = useState('');
