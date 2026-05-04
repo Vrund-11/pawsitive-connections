@@ -1,10 +1,10 @@
 import { MapPin } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-
+import { getCurrentUser } from '@/lib/userStore';
 
 const navItems = [
-  { label: 'Home', path: '/' },
+  { label: 'Home', path: '/home' },
   { label: 'Bookings', path: '/bookings' },
   { label: 'Pets', path: '/pets' },
   { label: 'Profile', path: '/profile' },
@@ -13,11 +13,14 @@ const navItems = [
 const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const user = getCurrentUser();
+  const firstName = user?.name?.split(' ')[0] ?? '';
+  const city = user?.addresses?.[user.addresses.length - 1]?.city ?? 'Ahmedabad';
 
   return (
     <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-lg border-b border-border pt-safe">
-      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 h-14">
-        <Link to="/" className="flex items-center gap-2">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 h-14">
+        <Link to="/home" className="flex items-center gap-2 flex-shrink-0">
           <span className="text-2xl">🐾</span>
           <span className="text-xl font-bold text-foreground">
             Cano<span className="text-primary">vet</span>
@@ -45,9 +48,15 @@ const Navbar = () => {
           })}
         </nav>
 
-        <div className="flex items-center gap-2 bg-secondary rounded-full px-3 py-1.5 text-sm">
-          <MapPin className="w-3.5 h-3.5 text-primary" />
-          <span className="text-foreground font-medium">Ahmedabad</span>
+        <div className="flex items-center gap-2 bg-secondary rounded-full pl-2 pr-3 py-1 text-xs sm:text-sm min-w-0">
+          {firstName && (
+            <span className="hidden sm:inline text-foreground font-semibold truncate max-w-[80px]">
+              Hi, {firstName}
+            </span>
+          )}
+          <span className="hidden sm:inline w-px h-3 bg-border" />
+          <MapPin className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+          <span className="text-foreground font-medium truncate max-w-[90px]">{city}</span>
         </div>
       </div>
     </header>
