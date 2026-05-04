@@ -37,4 +37,32 @@ export const clinics: Clinic[] = [
     distance: '4.1 km',
     city: 'Ahmedabad',
   },
+  // Mock listings for other cities so the state/city picker is demonstrable.
+  {
+    id: 'c5',
+    name: 'Surat Pet Wellness Centre',
+    address: 'Vesu Main Road, Surat',
+    rating: 4.4,
+    timing: '9 AM – 8 PM',
+    distance: '—',
+    city: 'Surat',
+  },
+  {
+    id: 'c6',
+    name: 'Baroda Vet Hospital',
+    address: 'Alkapuri, Vadodara',
+    rating: 4.5,
+    timing: '10 AM – 7 PM',
+    distance: '—',
+    city: 'Vadodara',
+  },
+  {
+    id: 'c7',
+    name: 'Mumbai Pet Care Centre',
+    address: 'Bandra West, Mumbai',
+    rating: 4.6,
+    timing: '9 AM – 9 PM',
+    distance: '—',
+    city: 'Mumbai',
+  },
 ];
