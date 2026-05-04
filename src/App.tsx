@@ -33,7 +33,8 @@ const App = () => (
       <BrowserRouter>
         <BookingDraftProvider>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Splash />} />
+            <Route path="/home" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/accessories" element={<Accessories />} />
             <Route path="/pets" element={<Pets />} />
