@@ -21,11 +21,11 @@ const Assigning = () => {
 
   useEffect(() => {
     if (!draft.variant || !draft.slot || !draft.paymentMethod) {
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
       return;
     }
     if (!isAssignableService(service)) {
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
       return;
     }
     const t = setTimeout(() => {

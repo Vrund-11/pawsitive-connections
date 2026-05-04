@@ -33,7 +33,7 @@ const Accessories = () => {
           <Bell className="w-4 h-4 mr-2" />
           Notify Me
         </Button>
-        <Button variant="outline" onClick={() => navigate('/')} className="rounded-full px-8 h-12 mt-3 ml-2">
+        <Button variant="outline" onClick={() => navigate('/home')} className="rounded-full px-8 h-12 mt-3 ml-2">
           Back to Home
         </Button>
       </div>

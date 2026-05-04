@@ -16,7 +16,7 @@ const ComingSoon = () => {
         <Rocket className="w-3 h-3" />
         Currently available in Ahmedabad
       </p>
-      <Button onClick={() => navigate('/')} className="rounded-full px-8 h-12 font-semibold shadow-lg shadow-primary/25">
+      <Button onClick={() => navigate('/home')} className="rounded-full px-8 h-12 font-semibold shadow-lg shadow-primary/25">
         Back to Home 🐾
       </Button>
     </div>

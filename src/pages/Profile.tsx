@@ -18,7 +18,7 @@ const Profile = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('canovet_current_user');
-    navigate('/');
+    navigate('/home');
   };
 
   if (!user) {
