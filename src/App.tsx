@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { BookingDraftProvider } from "@/context/BookingDraftProvider";
 
+import Splash from "./pages/Splash";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Bookings from "./pages/Bookings";
