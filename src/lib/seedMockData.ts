@@ -45,6 +45,7 @@ function buildBookings(): Booking[] {
   const vCheck = serviceVariants.find(v => v.id === 'v-checkup')!;
   const vVacc  = serviceVariants.find(v => v.id === 'v-vacc')!;
   const cConsult = serviceVariants.find(v => v.id === 'c-consult')!;
+  const cBlood = serviceVariants.find(v => v.id === 'c-blood')!;
 
   const [bruno, mia] = mockPets;
   const [p1, p2, p3, p4] = partners;
