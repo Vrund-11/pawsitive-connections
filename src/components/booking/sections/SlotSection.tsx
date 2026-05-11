@@ -48,7 +48,7 @@ const SlotSection = ({ value, onChange, partner, serviceKey }: SlotSectionProps)
   };
 
   const slotState = (slotKey: SlotKey) => {
-    const date = value?.date ?? format(today, 'yyyy-MM-dd');
+    const date = value?.date ?? defaultDateIso;
     const candidate: Slot = { date, slot: slotKey };
     if (isSlotInPast(candidate)) return 'past' as const;
     if (partner && !isSlotAvailable(partner.id, candidate)) return 'busy' as const;
