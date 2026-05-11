@@ -12,19 +12,28 @@ import {
   getNextAvailableSlots,
   isDateFullyBooked,
 } from '@/data/partnerSchedule';
-import type { Partner, Slot, SlotKey } from '@/types';
+import type { Partner, ServiceKey, Slot, SlotKey } from '@/types';
 
 interface SlotSectionProps {
   value: Slot | null;
   onChange: (slot: Slot) => void;
   /** When provided, slots are validated against this partner's availability. */
   partner?: Partner | null;
+  serviceKey?: ServiceKey | null;
 }
 
-const SlotSection = ({ value, onChange, partner }: SlotSectionProps) => {
+const SlotSection = ({ value, onChange, partner, serviceKey }: SlotSectionProps) => {
   const today = startOfDay(new Date());
+  const tomorrow = addDays(today, 1);
   const selectedDate = value?.date ? new Date(value.date) : null;
   const [open, setOpen] = useState(false);
+
+  // Date-range rules per service
+  // - vet-on-call: today only (urgent home visits)
+  // - grooming / at-clinic: tomorrow onwards (needs prep / clinic schedule)
+  const minDate = serviceKey === 'vet-on-call' ? today : tomorrow;
+  const maxDate = serviceKey === 'vet-on-call' ? today : addDays(today, 30);
+  const defaultDateIso = format(minDate, 'yyyy-MM-dd');
 
   const pickDate = (d: Date | undefined) => {
     if (!d) return;
@@ -34,7 +43,7 @@ const SlotSection = ({ value, onChange, partner }: SlotSectionProps) => {
   };
 
   const pickSlot = (slotKey: SlotKey) => {
-    const date = value?.date ?? format(today, 'yyyy-MM-dd');
+    const date = value?.date ?? defaultDateIso;
     onChange({ date, slot: slotKey });
   };
 
