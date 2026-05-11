@@ -25,7 +25,8 @@ const Rebook = () => {
         serviceKey: b.serviceKey,
         partner: b.partner ?? null,
         lockedPartner: !!b.partner,
-        variant: b.variant,
+        // variant intentionally left blank so user can pick a different sub-service
+        // (e.g. previously Bath & Brush, now Spa) with the same partner.
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
