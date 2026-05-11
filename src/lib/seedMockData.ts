@@ -45,6 +45,7 @@ function buildBookings(): Booking[] {
   const vCheck = serviceVariants.find(v => v.id === 'v-checkup')!;
   const vVacc  = serviceVariants.find(v => v.id === 'v-vacc')!;
   const cConsult = serviceVariants.find(v => v.id === 'c-consult')!;
+  const cBlood = serviceVariants.find(v => v.id === 'c-blood')!;
 
   const [bruno, mia] = mockPets;
   const [p1, p2, p3, p4] = partners;
@@ -123,6 +124,19 @@ function buildBookings(): Booking[] {
       createdAt: subDays(t, 15).toISOString(),
     },
     {
+      id: 'bk-past-6',
+      code: 'CNV-PA06',
+      serviceKey: 'at-clinic',
+      pets: [bruno],
+      variant: cBlood,
+      slot: { date: fmt(subDays(t, 4)), slot: '12-2' },
+      clinic: clinics[0],
+      paymentMethod: 'online',
+      total: cBlood.dogPrice,
+      status: 'completed',
+      createdAt: subDays(t, 5).toISOString(),
+    },
+    {
       id: 'bk-up-1',
       code: 'CNV-UP01',
       serviceKey: 'grooming',
@@ -141,12 +155,12 @@ function buildBookings(): Booking[] {
 
 export function seedMockDataOnce() {
   try {
-    // Always make sure mock bookings exist so the rebook-from-past flow is demonstrable.
-    const existing = JSON.parse(localStorage.getItem('canovet_bookings') || '[]');
-    if (!Array.isArray(existing) || existing.length === 0) {
+    ensureUser();
+    const existing = JSON.parse(localStorage.getItem('canovet_bookings') || '[]') as Array<{ id: string }>;
+    const hasNewSeed = Array.isArray(existing) && existing.some(b => b.id === 'bk-past-6');
+    if (!Array.isArray(existing) || existing.length === 0 || !hasNewSeed) {
       localStorage.setItem('canovet_bookings', JSON.stringify(buildBookings()));
     }
-    // Mark seeded so we know first-run setup is done (but bookings are reseeded if cleared).
     localStorage.setItem(SEED_KEY, '1');
   } catch {
     // ignore

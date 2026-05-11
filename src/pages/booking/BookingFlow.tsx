@@ -188,6 +188,7 @@ const BookingFlow = () => {
               value={draft.slot}
               onChange={slot => setDraft({ slot })}
               partner={draft.lockedPartner ? draft.partner : null}
+              serviceKey={serviceKey}
             />
           </SectionShell>
         )}

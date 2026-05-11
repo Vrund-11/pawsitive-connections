@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppShell from '@/components/layout/AppShell';
 import { cn } from '@/lib/utils';
-import { Calendar, MapPin, Clock, RefreshCw } from 'lucide-react';
+import { Calendar, MapPin, Clock, RefreshCw, Bell } from 'lucide-react';
 import { format } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { loadBookings } from '@/lib/bookingsStore';
+import { deriveFollowUps, type FollowUp } from '@/lib/followUps';
 import { SLOTS, getServiceLabel } from '@/data/serviceVariants';
 import { useBookingDraft } from '@/context/BookingDraftProvider';
 import type { Booking } from '@/types';
@@ -35,6 +36,8 @@ const Bookings = () => {
     return { upcoming: u, past: p };
   }, [bookings]);
 
+  const followUps = useMemo<FollowUp[]>(() => deriveFollowUps(bookings), [bookings]);
+
   const rebook = (b: Booking) => {
     if (!b.partner) {
       navigate(`/book/${b.serviceKey}`);
@@ -46,6 +49,16 @@ const Bookings = () => {
       lockedPartner: true,
     });
     navigate(`/bookings/${b.id}/rebook`);
+  };
+
+  const actOnFollowUp = (f: FollowUp) => {
+    if (f.kind === 'results') {
+      navigate(`/bookings/${f.bookingId}`);
+      return;
+    }
+    // Vaccination/checkup → kick a fresh booking under the same service
+    resetDraft({ serviceKey: f.serviceKey });
+    navigate(`/book/${f.serviceKey}`);
   };
 
   const renderCard = (b: Booking, i: number, showRebook: boolean) => {
@@ -123,10 +136,14 @@ const Bookings = () => {
         <h1 className="text-xl font-bold text-foreground mb-1 lg:text-2xl">My Bookings</h1>
         <p className="text-sm text-muted-foreground mb-5">Track your pet care appointments 📋</p>
 
-        <Tabs defaultValue="upcoming">
-          <TabsList className="grid grid-cols-2 mb-4 rounded-full bg-muted">
-            <TabsTrigger value="upcoming" className="rounded-full">Upcoming ({upcoming.length})</TabsTrigger>
-            <TabsTrigger value="past" className="rounded-full">Past ({past.length})</TabsTrigger>
+        <Tabs defaultValue={followUps.length > 0 ? 'followups' : 'upcoming'}>
+          <TabsList className="grid grid-cols-3 mb-4 rounded-full bg-muted">
+            <TabsTrigger value="upcoming" className="rounded-full text-xs">Upcoming ({upcoming.length})</TabsTrigger>
+            <TabsTrigger value="past" className="rounded-full text-xs">Past ({past.length})</TabsTrigger>
+            <TabsTrigger value="followups" className="rounded-full text-xs">
+              <Bell className="w-3 h-3 mr-1" />
+              For you ({followUps.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="upcoming">
@@ -145,6 +162,35 @@ const Bookings = () => {
             ) : (
               <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
                 {past.map((b, i) => renderCard(b, i, true))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="followups">
+            {followUps.length === 0 ? (
+              <Empty text="No reminders right now. We'll nudge you when something needs attention." />
+            ) : (
+              <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+                {followUps.map((f, i) => (
+                  <div
+                    key={f.id}
+                    className="bg-card rounded-3xl border border-border p-4 animate-fade-in-up"
+                    style={{ animationDelay: `${i * 80}ms` }}
+                  >
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-2xl bg-secondary flex items-center justify-center text-xl flex-shrink-0">
+                        {f.emoji}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-foreground">{f.title}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{f.body}</p>
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={() => actOnFollowUp(f)} className="w-full rounded-full text-xs">
+                      {f.ctaLabel}
+                    </Button>
+                  </div>
+                ))}
               </div>
             )}
           </TabsContent>
