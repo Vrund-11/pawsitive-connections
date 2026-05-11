@@ -80,7 +80,9 @@ const SlotSection = ({ value, onChange, partner, serviceKey }: SlotSectionProps)
             {selectedDate ? (
               <span>{format(selectedDate, 'EEE, d MMM yyyy')}</span>
             ) : (
-              <span className="text-muted-foreground">Pick a date</span>
+              <span className="text-muted-foreground">
+                {serviceKey === 'vet-on-call' ? 'Today only' : 'Pick a date (from tomorrow)'}
+              </span>
             )}
           </Button>
         </PopoverTrigger>
@@ -89,7 +91,7 @@ const SlotSection = ({ value, onChange, partner, serviceKey }: SlotSectionProps)
             mode="single"
             selected={selectedDate ?? undefined}
             onSelect={pickDate}
-            disabled={(d) => d < today || d > addDays(today, 30)}
+            disabled={(d) => d < minDate || d > maxDate}
             initialFocus
             className={cn('p-3 pointer-events-auto')}
           />
