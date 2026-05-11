@@ -155,12 +155,12 @@ function buildBookings(): Booking[] {
 
 export function seedMockDataOnce() {
   try {
-    // Always make sure mock bookings exist so the rebook-from-past flow is demonstrable.
-    const existing = JSON.parse(localStorage.getItem('canovet_bookings') || '[]');
-    if (!Array.isArray(existing) || existing.length === 0) {
+    ensureUser();
+    const existing = JSON.parse(localStorage.getItem('canovet_bookings') || '[]') as Array<{ id: string }>;
+    const hasNewSeed = Array.isArray(existing) && existing.some(b => b.id === 'bk-past-6');
+    if (!Array.isArray(existing) || existing.length === 0 || !hasNewSeed) {
       localStorage.setItem('canovet_bookings', JSON.stringify(buildBookings()));
     }
-    // Mark seeded so we know first-run setup is done (but bookings are reseeded if cleared).
     localStorage.setItem(SEED_KEY, '1');
   } catch {
     // ignore
