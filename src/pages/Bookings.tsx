@@ -36,6 +36,8 @@ const Bookings = () => {
     return { upcoming: u, past: p };
   }, [bookings]);
 
+  const followUps = useMemo<FollowUp[]>(() => deriveFollowUps(bookings), [bookings]);
+
   const rebook = (b: Booking) => {
     if (!b.partner) {
       navigate(`/book/${b.serviceKey}`);
@@ -47,6 +49,16 @@ const Bookings = () => {
       lockedPartner: true,
     });
     navigate(`/bookings/${b.id}/rebook`);
+  };
+
+  const actOnFollowUp = (f: FollowUp) => {
+    if (f.kind === 'results') {
+      navigate(`/bookings/${f.bookingId}`);
+      return;
+    }
+    // Vaccination/checkup → kick a fresh booking under the same service
+    resetDraft({ serviceKey: f.serviceKey });
+    navigate(`/book/${f.serviceKey}`);
   };
 
   const renderCard = (b: Booking, i: number, showRebook: boolean) => {
