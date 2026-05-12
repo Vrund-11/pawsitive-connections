@@ -20,18 +20,18 @@ const HeroSection = () => {
           Because they're family
         </div>
 
-        <h1 className="text-3xl font-bold text-foreground leading-tight mb-2 lg:text-5xl lg:leading-tight">
-          Expert Pet Care,{' '}
-          <span className="text-primary">Right at Your Doorstep</span>
+        <h1 className="font-serif text-4xl text-foreground leading-[1.05] mb-3 lg:text-6xl">
+          Expert pet care,{' '}
+          <span className="text-accent italic">right at your doorstep.</span>
         </h1>
 
-        <p className="text-muted-foreground text-sm leading-relaxed mb-6 max-w-[280px] lg:max-w-md lg:text-base">
-          Grooming, vet visits & more — trusted professionals who love your fur babies as much as you do 🧡
+        <p className="text-muted-foreground text-sm leading-relaxed mb-6 max-w-[300px] lg:max-w-md lg:text-base">
+          Grooming, vet visits & more — trusted professionals who love your fur babies as much as you do.
         </p>
 
         <Button
           onClick={() => navigate('/book/grooming')}
-          className="rounded-full px-6 h-12 text-base font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all lg:px-8 lg:h-14 lg:text-lg"
+          className="rounded-full px-6 h-12 text-base font-semibold shadow-elevated hover:shadow-card transition-all lg:px-8 lg:h-14 lg:text-lg"
         >
           Book a Service 🐾
         </Button>
