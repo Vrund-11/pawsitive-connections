@@ -4,25 +4,17 @@ export const serviceCategories: ServiceCategory[] = [
   {
     id: 'grooming',
     name: 'Pet Grooming',
-    description: 'Bath, haircut, nail trim & more at your doorstep',
+    description: 'Spa-level pampering at your doorstep',
     icon: 'scissors',
     route: '/book/grooming',
     active: true,
   },
   {
-    id: 'vet-on-call',
-    name: 'Vet On-Call',
-    description: 'Expert vet visits your home for checkups',
+    id: 'vet-consultation',
+    name: 'Vet Consultation',
+    description: 'At-home visits or in-clinic appointments',
     icon: 'stethoscope',
-    route: '/book/vet-on-call',
-    active: true,
-  },
-  {
-    id: 'at-clinic',
-    name: 'At Clinic',
-    description: 'Visit our partner clinics near you',
-    icon: 'hospital',
-    route: '/book/at-clinic',
+    route: '/vet',
     active: true,
   },
   {
@@ -48,11 +40,13 @@ export const groomingServices: ServiceItem[] = [];
 export const vetOnCallServices: ServiceItem[] = [];
 export const atClinicServices: ServiceItem[] = [];
 
-export function getServicesForType(type: string): ServiceItem[] {
+export function getServicesForType(_type: string): ServiceItem[] {
   return [];
 }
 
 export function getServiceCategoryName(type: string): string {
+  if (type === 'vet-on-call') return 'Vet On-Call';
+  if (type === 'at-clinic') return 'At Clinic';
   const cat = serviceCategories.find(c => c.id === type);
   return cat?.name ?? 'Service';
 }

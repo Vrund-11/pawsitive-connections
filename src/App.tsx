@@ -14,6 +14,7 @@ import Profile from "./pages/Profile";
 import Accessories from "./pages/Accessories";
 import Pets from "./pages/Pets";
 import ComingSoon from "./pages/ComingSoon";
+import VetConsultationChooser from "./pages/VetConsultationChooser";
 import NotFound from "./pages/NotFound";
 
 import BookingFlow from "./pages/booking/BookingFlow";
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/accessories" element={<Accessories />} />
             <Route path="/pets" element={<Pets />} />
+            <Route path="/vet" element={<VetConsultationChooser />} />
 
             <Route path="/book/:service" element={<BookingFlow />} />
             <Route path="/book/:service/payment" element={<Payment />} />
