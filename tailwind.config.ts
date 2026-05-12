@@ -13,7 +13,23 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],
+        serif: ['"DM Serif Display"', "Georgia", "serif"],
+      },
       colors: {
+        svc: {
+          grooming: "hsl(var(--svc-grooming))",
+          "grooming-soft": "hsl(var(--svc-grooming-soft))",
+          vet: "hsl(var(--svc-vet))",
+          "vet-soft": "hsl(var(--svc-vet-soft))",
+          clinic: "hsl(var(--svc-clinic))",
+          "clinic-soft": "hsl(var(--svc-clinic-soft))",
+          accessories: "hsl(var(--svc-accessories))",
+          "accessories-soft": "hsl(var(--svc-accessories-soft))",
+          food: "hsl(var(--svc-food))",
+          "food-soft": "hsl(var(--svc-food-soft))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
