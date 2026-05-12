@@ -41,10 +41,10 @@ const Splash = () => {
     <div className="min-h-screen bg-gradient-to-b from-secondary via-background to-background flex flex-col items-center justify-center px-6 pt-safe">
       <div className="flex flex-col items-center text-center max-w-md w-full">
         <div className="text-7xl mb-4 animate-float">🐾</div>
-        <h1 className="text-4xl font-bold text-foreground">
-          Cano<span className="text-primary">vet</span>
+        <h1 className="font-serif text-5xl text-foreground">
+          Cano<span className="text-accent italic">vet</span>
         </h1>
-        <p className="text-sm text-muted-foreground mt-2">Loving care for every paw</p>
+        <p className="text-sm text-muted-foreground mt-3">Loving care for every paw</p>
 
         {phase === 'splash' && (
           <div className="mt-10 flex gap-1.5">

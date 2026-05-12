@@ -22,8 +22,8 @@ const Navbar = () => {
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 h-14">
         <Link to="/home" className="flex items-center gap-2 flex-shrink-0">
           <span className="text-2xl">🐾</span>
-          <span className="text-xl font-bold text-foreground">
-            Cano<span className="text-primary">vet</span>
+          <span className="text-2xl font-serif text-foreground leading-none">
+            Cano<span className="text-accent italic">vet</span>
           </span>
         </Link>
 
